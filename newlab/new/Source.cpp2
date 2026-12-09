@@ -1,0 +1,317 @@
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+// Insert at end (helper function)
+void insertAtEnd(Node*& head, int value) {
+
+    Node* newNode = new Node;
+    newNode->data = value;
+
+    if (head == nullptr) {
+        head = newNode;
+        newNode->next = head;
+        return;
+    }
+
+    Node* temp = head;
+
+    while (temp->next != head) {
+        temp = temp->next;
+    }
+
+    temp->next = newNode;
+    newNode->next = head;
+}
+
+// Delete from beginning
+void deleteFromBeginning(Node*& head) {
+
+    if (head == nullptr) {
+        cout << "List is empty!\n";
+        return;
+    }
+
+    if (head->next == head) {
+        delete head;
+        head = nullptr;
+        cout << "Node deleted successfully.\n";
+        return;
+    }
+
+    Node* temp = head;
+    Node* last = head;
+
+    while (last->next != head) {
+        last = last->next;
+    }
+
+    head = head->next;
+    last->next = head;
+
+    delete temp;
+
+    cout << "First node deleted.\n";
+}
+
+// Delete from end
+void deleteFromEnd(Node*& head) {
+
+    if (head == nullptr) {
+        cout << "List is empty!\n";
+        return;
+    }
+
+    if (head->next == head) {
+        delete head;
+        head = nullptr;
+        cout << "Last node deleted.\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    while (temp->next->next != head) {
+        temp = temp->next;
+    }
+
+    delete temp->next;
+    temp->next = head;
+
+    cout << "Last node deleted.\n";
+}
+
+// Delete from specific position (1-based)
+void deleteFromPosition(Node*& head, int position) {
+
+    if (head == nullptr || position < 1) {
+        cout << "Invalid position or empty list!\n";
+        return;
+    }
+
+    if (position == 1) {
+        deleteFromBeginning(head);
+        return;
+    }
+
+    Node* temp = head;
+
+    for (int i = 1; i < position - 1; i++) {
+        temp = temp->next;
+
+        if (temp == head) {
+            cout << "Position does not exist!\n";
+            return;
+        }
+    }
+
+    if (temp->next == head) {
+        cout << "Position does not exist!\n";
+        return;
+    }
+
+    Node* deleteNode = temp->next;
+    temp->next = deleteNode->next;
+
+    delete deleteNode;
+
+    cout << "Node deleted successfully.\n";
+}
+
+// Search an element
+void search(Node* head, int value) {
+
+    if (head == nullptr) {
+        cout << "List is empty!\n";
+        return;
+    }
+
+    Node* temp = head;
+    int position = 1;
+    bool found = false;
+
+    do {
+        if (temp->data == value) {
+            cout << "Value found at position "
+                 << position << endl;
+            found = true;
+            break;
+        }
+
+        temp = temp->next;
+        position++;
+
+    } while (temp != head);
+
+    if (!found) {
+        cout << "Value not found!\n";
+    }
+}
+
+// Update node value
+void update(Node* head, int position, int newValue) {
+
+    if (head == nullptr || position < 1) {
+        cout << "Invalid position or empty list!\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    for (int i = 1; i < position; i++) {
+
+        temp = temp->next;
+
+        if (temp == head) {
+            cout << "Position does not exist!\n";
+            return;
+        }
+    }
+
+    temp->data = newValue;
+
+    cout << "Node updated successfully.\n";
+}
+
+// Count nodes
+int countNodes(Node* head) {
+
+    if (head == nullptr)
+        return 0;
+
+    int count = 0;
+    Node* temp = head;
+
+    do {
+        count++;
+        temp = temp->next;
+    } while (temp != head);
+
+    return count;
+}
+
+// Display list
+void display(Node* head) {
+
+    if (head == nullptr) {
+        cout << "List is empty!\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    cout << "Circular Linked List: ";
+
+    do {
+        cout << temp->data << " -> ";
+        temp = temp->next;
+    } while (temp != head);
+
+    cout << "(Back to Head)\n";
+}
+
+// Free memory
+void freeList(Node*& head) {
+
+    if (head == nullptr)
+        return;
+
+    Node* current = head->next;
+
+    while (current != head) {
+        Node* temp = current;
+        current = current->next;
+        delete temp;
+    }
+
+    delete head;
+    head = nullptr;
+}
+
+int main() {
+
+    Node* head = nullptr;
+
+    int choice, value, position, newValue;
+
+    do {
+        cout << "\n===== TASK 2 MENU =====\n";
+        cout << "1. Insert at End\n";
+        cout << "2. Delete from Beginning\n";
+        cout << "3. Delete from End\n";
+        cout << "4. Delete from Position\n";
+        cout << "5. Search Element\n";
+        cout << "6. Update Node\n";
+        cout << "7. Count Nodes\n";
+        cout << "8. Display List\n";
+        cout << "9. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1:
+            cout << "Enter value: ";
+            cin >> value;
+            insertAtEnd(head, value);
+            break;
+
+        case 2:
+            deleteFromBeginning(head);
+            break;
+
+        case 3:
+            deleteFromEnd(head);
+            break;
+
+        case 4:
+            cout << "Enter position: ";
+            cin >> position;
+            deleteFromPosition(head, position);
+            break;
+
+        case 5:
+            cout << "Enter value to search: ";
+            cin >> value;
+            search(head, value);
+            break;
+
+        case 6:
+            cout << "Enter position: ";
+            cin >> position;
+
+            cout << "Enter new value: ";
+            cin >> newValue;
+
+            update(head, position, newValue);
+            break;
+
+        case 7:
+            cout << "Total nodes: "
+                 << countNodes(head) << endl;
+            break;
+
+        case 8:
+            display(head);
+            break;
+
+        case 9:
+            cout << "Program ended.\n";
+            break;
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 9);
+
+    freeList(head);
+
+    return 0;
+}

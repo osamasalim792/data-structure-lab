@@ -1,0 +1,73 @@
+
+#include <iostream>
+#include "Process.h"
+using namespace std;
+
+int main() {
+
+    RoundRobin scheduler;
+
+    int choice;
+    int id, burst, quantum;
+
+    do {
+
+        cout << "\n===== ROUND ROBIN CPU SCHEDULING =====\n";
+
+        cout << "1. Add New Process\n";
+        cout << "2. Display Processes\n";
+        cout << "3. Execute Round Robin\n";
+        cout << "4. Remove Process\n";
+        cout << "5. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1:
+
+            cout << "Enter Process ID: ";
+            cin >> id;
+
+            cout << "Enter Burst Time: ";
+            cin >> burst;
+
+            scheduler.insertProcess(id, burst);
+            break;
+
+        case 2:
+
+            scheduler.displayProcesses();
+            break;
+
+        case 3:
+
+            cout << "Enter Time Quantum: ";
+            cin >> quantum;
+
+            scheduler.executeRoundRobin(quantum);
+            break;
+
+        case 4:
+
+            cout << "Enter Process ID to remove: ";
+            cin >> id;
+
+            scheduler.removeProcess(id);
+            break;
+
+        case 5:
+
+            cout << "Exiting CPU Scheduling System.\n";
+            break;
+
+        default:
+
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}

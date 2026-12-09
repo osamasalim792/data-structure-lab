@@ -1,0 +1,320 @@
+
+#ifndef STUDENTRECORD_H
+#define STUDENTRECORD_H
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Student {
+    int rollNo;
+    string name;
+    float marks;
+    Student* next;
+};
+
+class StudentList {
+
+private:
+    Student* head;
+
+public:
+
+    StudentList() {
+        head = nullptr;
+    }
+
+    // Insert at beginning
+    void insertBeginning(int roll, string name, float marks) {
+
+        Student* newNode = new Student;
+
+        newNode->rollNo = roll;
+        newNode->name = name;
+        newNode->marks = marks;
+
+        if (head == nullptr) {
+            head = newNode;
+            newNode->next = head;
+        }
+        else {
+            Student* temp = head;
+
+            while (temp->next != head) {
+                temp = temp->next;
+            }
+
+            newNode->next = head;
+            temp->next = newNode;
+            head = newNode;
+        }
+
+        cout << "Student inserted successfully.\n";
+    }
+
+    // Insert at end
+    void insertEnd(int roll, string name, float marks) {
+
+        Student* newNode = new Student;
+
+        newNode->rollNo = roll;
+        newNode->name = name;
+        newNode->marks = marks;
+
+        if (head == nullptr) {
+            head = newNode;
+            newNode->next = head;
+        }
+        else {
+            Student* temp = head;
+
+            while (temp->next != head) {
+                temp = temp->next;
+            }
+
+            temp->next = newNode;
+            newNode->next = head;
+        }
+
+        cout << "Student inserted successfully.\n";
+    }
+
+    // Insert after a specific roll number
+    void insertAfter(int target, int roll,
+                     string name, float marks) {
+
+        if (head == nullptr) {
+            cout << "List is empty!\n";
+            return;
+        }
+
+        Student* temp = head;
+
+        do {
+            if (temp->rollNo == target) {
+
+                Student* newNode = new Student;
+
+                newNode->rollNo = roll;
+                newNode->name = name;
+                newNode->marks = marks;
+
+                newNode->next = temp->next;
+                temp->next = newNode;
+
+                cout << "Student inserted successfully.\n";
+                return;
+            }
+
+            temp = temp->next;
+
+        } while (temp != head);
+
+        cout << "Roll number not found!\n";
+    }
+
+    // Delete student using roll number
+    void deleteStudent(int roll) {
+
+        if (head == nullptr) {
+            cout << "List is empty!\n";
+            return;
+        }
+
+        Student* current = head;
+        Student* previous = nullptr;
+
+        do {
+            if (current->rollNo == roll) {
+
+                // Only one student
+                if (current->next == head) {
+                    delete current;
+                    head = nullptr;
+                }
+
+                // First student
+                else if (current == head) {
+
+                    Student* last = head;
+
+                    while (last->next != head) {
+                        last = last->next;
+                    }
+
+                    head = head->next;
+                    last->next = head;
+
+                    delete current;
+                }
+
+                // Middle or last student
+                else {
+                    previous->next = current->next;
+                    delete current;
+                }
+
+                cout << "Student deleted successfully.\n";
+                return;
+            }
+
+            previous = current;
+            current = current->next;
+
+        } while (current != head);
+
+        cout << "Student not found!\n";
+    }
+
+    // Display all records
+    void display() {
+
+        if (head == nullptr) {
+            cout << "No student records available!\n";
+            return;
+        }
+
+        Student* temp = head;
+
+        cout << "\nROLL NO\tNAME\t\tMARKS\n";
+        cout << "-----------------------------------\n";
+
+        do {
+            cout << temp->rollNo << "\t"
+                 << temp->name << "\t\t"
+                 << temp->marks << endl;
+
+            temp = temp->next;
+
+        } while (temp != head);
+    }
+
+    // Search student
+    void searchStudent(int roll) {
+
+        if (head == nullptr) {
+            cout << "List is empty!\n";
+            return;
+        }
+
+        Student* temp = head;
+
+        do {
+            if (temp->rollNo == roll) {
+
+                cout << "\nStudent Found!\n";
+                cout << "Roll Number: " << temp->rollNo << endl;
+                cout << "Name: " << temp->name << endl;
+                cout << "Marks: " << temp->marks << endl;
+
+                return;
+            }
+
+            temp = temp->next;
+
+        } while (temp != head);
+
+        cout << "Student not found!\n";
+    }
+
+    // Update student record
+    void updateStudent(int roll) {
+
+        if (head == nullptr) {
+            cout << "List is empty!\n";
+            return;
+        }
+
+        Student* temp = head;
+
+        do {
+            if (temp->rollNo == roll) {
+
+                int choice;
+
+                cout << "1. Update Name\n";
+                cout << "2. Update Marks\n";
+                cout << "Enter choice: ";
+                cin >> choice;
+
+                if (choice == 1) {
+                    cout << "Enter new name: ";
+                    cin >> temp->name;
+                }
+                else if (choice == 2) {
+                    cout << "Enter new marks: ";
+                    cin >> temp->marks;
+                }
+                else {
+                    cout << "Invalid choice!\n";
+                    return;
+                }
+
+                cout << "Record updated successfully.\n";
+                return;
+            }
+
+            temp = temp->next;
+
+        } while (temp != head);
+
+        cout << "Student not found!\n";
+    }
+
+    // Calculate statistics
+    void statistics() {
+
+        if (head == nullptr) {
+            cout << "No student records available!\n";
+            return;
+        }
+
+        Student* temp = head;
+
+        float highest = head->marks;
+        float lowest = head->marks;
+        float total = 0;
+
+        int count = 0;
+
+        do {
+            if (temp->marks > highest)
+                highest = temp->marks;
+
+            if (temp->marks < lowest)
+                lowest = temp->marks;
+
+            total += temp->marks;
+            count++;
+
+            temp = temp->next;
+
+        } while (temp != head);
+
+        cout << "\n===== STUDENT STATISTICS =====\n";
+        cout << "Highest Marks: " << highest << endl;
+        cout << "Lowest Marks: " << lowest << endl;
+        cout << "Average Marks: " << total / count << endl;
+        cout << "Total Students: " << count << endl;
+    }
+
+    // Destructor
+    ~StudentList() {
+
+        if (head == nullptr)
+            return;
+
+        Student* current = head->next;
+
+        while (current != head) {
+            Student* temp = current;
+            current = current->next;
+            delete temp;
+        }
+
+        delete head;
+        head = nullptr;
+    }
+};
+
+#endif

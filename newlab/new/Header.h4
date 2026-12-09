@@ -1,0 +1,249 @@
+#pragma once
+
+#ifndef PROCESS_H
+#define PROCESS_H
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int processID;
+    int burstTime;
+    Node* next;
+};
+
+class RoundRobin {
+
+private:
+    Node* head;
+
+public:
+
+    RoundRobin() {
+        head = nullptr;
+    }
+
+    // Insert a new process
+    void insertProcess(int id, int burst) {
+
+        if (burst <= 0) {
+            cout << "Burst time must be positive!\n";
+            return;
+        }
+
+        Node* newNode = new Node;
+
+        newNode->processID = id;
+        newNode->burstTime = burst;
+
+        if (head == nullptr) {
+
+            head = newNode;
+            newNode->next = head;
+
+        }
+        else {
+
+            Node* temp = head;
+
+            while (temp->next != head) {
+                temp = temp->next;
+            }
+
+            temp->next = newNode;
+            newNode->next = head;
+        }
+
+        cout << "Process added successfully.\n";
+    }
+
+    // Display remaining processes
+    void displayProcesses() {
+
+        if (head == nullptr) {
+            cout << "No processes available!\n";
+            return;
+        }
+
+        Node* temp = head;
+
+        cout << "\nPROCESS ID\tBURST TIME\n";
+        cout << "-----------------------------\n";
+
+        do {
+
+            cout << temp->processID << "\t\t"
+                 << temp->burstTime << endl;
+
+            temp = temp->next;
+
+        } while (temp != head);
+    }
+
+    // Execute Round Robin scheduling
+    void executeRoundRobin(int quantum) {
+
+        if (head == nullptr) {
+            cout << "No process available for execution!\n";
+            return;
+        }
+
+        if (quantum <= 0) {
+            cout << "Time quantum must be positive!\n";
+            return;
+        }
+
+        cout << "\n===== ROUND ROBIN EXECUTION =====\n";
+
+        int round = 1;
+
+        while (head != nullptr) {
+
+            cout << "\nRound " << round << endl;
+
+            // Execute the process at head
+            Node* current = head;
+
+            int executionTime;
+
+            if (current->burstTime > quantum) {
+                executionTime = quantum;
+            }
+            else {
+                executionTime = current->burstTime;
+            }
+
+            cout << "Process P"
+                 << current->processID
+                 << " executed for "
+                 << executionTime
+                 << " units.\n";
+
+            // Update burst time
+            current->burstTime -= executionTime;
+
+            cout << "Remaining Burst Time: "
+                 << current->burstTime << endl;
+
+            // Remove completed process
+            if (current->burstTime == 0) {
+
+                cout << "Process P"
+                     << current->processID
+                     << " completed!\n";
+
+                // Only one process
+                if (current->next == head) {
+
+                    delete current;
+                    head = nullptr;
+
+                }
+                else {
+
+                    Node* last = head;
+
+                    while (last->next != head) {
+                        last = last->next;
+                    }
+
+                    head = current->next;
+                    last->next = head;
+
+                    delete current;
+                }
+
+            }
+            else {
+
+                // Move to next process
+                head = head->next;
+            }
+
+            // Display remaining processes
+            displayProcesses();
+
+            round++;
+        }
+
+        cout << "\nAll processes completed!\n";
+    }
+
+    // Remove process using ID
+    void removeProcess(int id) {
+
+        if (head == nullptr) {
+            cout << "No processes available!\n";
+            return;
+        }
+
+        Node* current = head;
+        Node* previous = nullptr;
+
+        do {
+
+            if (current->processID == id) {
+
+                // Only one process
+                if (current->next == head) {
+
+                    delete current;
+                    head = nullptr;
+                }
+
+                // First process
+                else if (current == head) {
+
+                    Node* last = head;
+
+                    while (last->next != head) {
+                        last = last->next;
+                    }
+
+                    head = head->next;
+                    last->next = head;
+
+                    delete current;
+                }
+
+                // Middle or last process
+                else {
+
+                    previous->next = current->next;
+                    delete current;
+                }
+
+                cout << "Process removed successfully.\n";
+                return;
+            }
+
+            previous = current;
+            current = current->next;
+
+        } while (current != head);
+
+        cout << "Process not found!\n";
+    }
+
+    // Destructor
+    ~RoundRobin() {
+
+        if (head == nullptr)
+            return;
+
+        Node* current = head->next;
+
+        while (current != head) {
+
+            Node* temp = current;
+            current = current->next;
+
+            delete temp;
+        }
+
+        delete head;
+        head = nullptr;
+    }
+};
+
+#endif
